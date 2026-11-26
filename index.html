@@ -1,0 +1,148 @@
+<!--
+  一字千金 — 康軒國小五年級自然《注音密碼》獨立網頁版
+  Version: 1.0.0
+  Changelog:
+    v1.0.0 (2026-11-27) - 初版建立：收錄「神秘的天空」(23題) 與「燃燒與生鏽」(22題)，
+                          嚴格遵循 questions_db.js 與 game.js 解耦規範。
+-->
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一字千金｜康軒五自然《注音密碼》</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部狀態與版本列 -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <span class="brand-title">🔤 一字千金｜康軒五自然《注音密碼》</span>
+        <span class="version-badge">v1.0.0</span>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-cyan" id="btn-ref-sheet" type="button">📋 教師題庫總覽</button>
+        <button class="btn" id="btn-back-menu" type="button" style="display:none;">🏠 回單元選單</button>
+      </div>
+    </header>
+
+    <!-- 畫面一：單元選擇 -->
+    <main id="menu-screen" class="screen active">
+      <div class="menu-hero">
+        <h1>注音密碼大挑戰</h1>
+        <p>康軒國小五年級自然｜依聲母與三階段提示，猜出正確的科學名詞！</p>
+      </div>
+
+      <div class="mode-toggle">
+        <span>出題順序：</span>
+        <label><input type="radio" name="orderMode" value="random" checked> 🎲 隨機抽題</label>
+        <label><input type="radio" name="orderMode" value="sequential"> 📑 依序挑戰</label>
+      </div>
+
+      <div class="unit-grid">
+        <button class="unit-card" type="button" onclick="startUnit('mysteriousSky')">
+          <div class="unit-icon">🌌</div>
+          <div class="unit-name">神秘的天空</div>
+          <div class="unit-sub">太陽系、八大行星、四季星空、星座盤與北極星辨位。</div>
+          <span class="unit-count" id="count-sky">23 題</span>
+        </button>
+
+        <button class="unit-card" type="button" onclick="startUnit('combustionRust')">
+          <div class="unit-icon">🔥</div>
+          <div class="unit-name">燃燒與生鏽</div>
+          <div class="unit-sub">燃燒三要素、氧氣與二氧化碳製備、滅火原理與鐵防鏽。</div>
+          <span class="unit-count" id="count-fire">22 題</span>
+        </button>
+
+        <button class="unit-card" type="button" onclick="startUnit('combined')">
+          <div class="unit-icon">⚡</div>
+          <div class="unit-name">雙單元綜合挑戰</div>
+          <div class="unit-sub">一次融合兩大單元全部題目，考前終極總複習！</div>
+          <span class="unit-count" id="count-all">45 題</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- 畫面二：注音密碼遊戲區（左右分欄零溢出） -->
+    <section id="game-screen" class="screen">
+      <aside class="side-panel">
+        <div class="unit-badge" id="game-unit-badge">神秘的天空</div>
+        <h2 class="side-title">注音密碼</h2>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">目前進度</div>
+            <div class="stat-val" id="zc-progress">1 / 23</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">目前得分</div>
+            <div class="stat-val" id="zc-score">0</div>
+          </div>
+        </div>
+
+        <div class="hints-block">
+          <div class="hints-title">💡 三階段解密提示</div>
+
+          <button class="btn hint-btn" id="zc-hint1-btn" type="button" onclick="showZcHint(1)">
+            ① 提示一：顯示聲調標記
+          </button>
+          <div class="hint-box" id="zc-hint1-box"></div>
+
+          <button class="btn hint-btn" id="zc-hint2-btn" type="button" onclick="showZcHint(2)">
+            ② 提示二：科學名詞解釋
+          </button>
+          <div class="hint-box hint2" id="zc-hint2-box"></div>
+
+          <button class="btn hint-btn" id="zc-hint3-btn" type="button" onclick="showZcHint(3)">
+            ③ 提示三：揭曉第一個字
+          </button>
+          <div class="hint-box hint3" id="zc-hint3-box"></div>
+        </div>
+      </aside>
+
+      <div class="play-stage">
+        <div class="word-length-tag" id="zc-length-tag">共 3 個字</div>
+
+        <div class="zc-initials-row" id="zc-initials-row"></div>
+
+        <div class="feedback-banner" id="zc-feedback">請根據上方注音聲母猜出科學名詞！</div>
+
+        <div class="input-row">
+          <button class="btn btn-danger" id="zc-answer-btn" type="button" onclick="revealAnswer()">🔑 看答案</button>
+          <input type="text" id="zc-input" class="answer-input" placeholder="請輸入中文答案" autocomplete="off">
+          <button class="btn btn-primary" id="zc-submit-btn" type="button" onclick="submitZcAnswer()">提交</button>
+          <button class="btn btn-success" id="zc-next-btn" type="button" onclick="nextQuestion()" style="display:none;">下一題 ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面三：結算 -->
+    <section id="result-screen" class="screen">
+      <div style="font-size: 3.4rem;">🏆</div>
+      <h2 id="result-title">挑戰完成！</h2>
+      <div class="result-score" id="final-score">0 分</div>
+      <p id="result-detail" style="color: var(--text-muted);"></p>
+      <div style="display: flex; gap: 12px; margin-top: 8px;">
+        <button class="btn btn-primary" type="button" onclick="restartUnit()">🔄 再挑戰一次</button>
+        <button class="btn" type="button" onclick="backToMenu()">🏠 回單元選單</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 教師題庫總覽彈窗 -->
+  <div class="modal-backdrop" id="ref-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📋 教師題庫與注音密碼總覽</h3>
+        <button class="btn" type="button" onclick="closeRefModal()">✕ 關閉</button>
+      </div>
+      <div class="modal-body" id="ref-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 嚴格依規範：先載入題庫檔，再載入核心邏輯 -->
+  <script src="questions_db.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
